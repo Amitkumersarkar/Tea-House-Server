@@ -61,12 +61,36 @@ async function run() {
             res.send(result);
         })
 
-        // updated items from server side by put method
+        //step 01 : updated items from server side by put method
         app.get('/tea/:id', async (req, res) => {
             const id = req.params.id;
             const query = { _id: new ObjectId(id) }
             const result = await teaCollection.findOne(query);
             res.send(result);
+        })
+
+        //step 02 : update specific one
+        app.put('/tea/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) }
+            const options = { upsert: true };
+            const updatedTea = req.body; //received data in body
+            const tea = {
+                $set: {
+                    name: updatedTea.name,
+                    quantity: updatedTea.quantity,
+                    photo: updatedTea.photo,
+                    category: updatedTea.category,
+                    details: updatedTea.details,
+                    chef: updatedTea.chef,
+                    taste: updatedTea.taste,
+                    supplier: updatedTea.supplier,
+                }
+
+            }
+            const result = await teaCollection.updateOne(filter, tea, options)
+            res.send(result);
+
         })
 
         // Send a ping to confirm a successful connection
